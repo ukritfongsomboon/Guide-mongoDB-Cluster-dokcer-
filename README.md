@@ -68,9 +68,15 @@ chmod 400 mongodb.key
 bash start-cluster.sh
 ```
 
-#### ลำดับขั้นตอนการเริ่มต้นอัตโนมัติ (4 Steps)
+#### ลำดับขั้นตอนการเริ่มต้นอัตโนมัติ (5 Steps)
 
 Script `start-cluster.sh` ทำงานตามลำดับขั้นตอนดังนี้:
+
+**Step 0/4: เตรียมใช้ Data Directories**
+- รัน `init-data-dirs.sh` เพื่อสร้างไดเรกทอรี่ที่จำเป็น
+- สร้าง `./data/mongo1`, `./data/mongo2`, `./data/mongo3`, `./data/prometheus`, `./data/grafana`
+- แก้ไขสิทธิ์ของไดเรกทอรี่ให้ถูกต้อง
+- สร้าง `mongodb.key` ถ้ายังไม่มี
 
 **Step 1/4: เริ่มต้น MongoDB Containers**
 - เริ่มต้น mongo1, mongo2, mongo3 containers
@@ -143,11 +149,21 @@ bash test-cluster.sh
 
 ## คำสั่งที่พร้อมใช้งาน
 
+### เตรียมใช้ Data Directories (ครั้งแรก)
+```bash
+bash init-data-dirs.sh
+```
+- สร้างไดเรกทอรี่สำหรับเก็บข้อมูล
+- แก้ไขสิทธิ์ของไดเรกทอรี่
+- สร้าง `mongodb.key` อัตโนมัติ (ถ้ายังไม่มี)
+
+**หมายเหตุ:** Script นี้จะถูกเรียกโดยอัตโนมัติโดย `start-cluster.sh` ก่อนเริ่มต้น cluster
+
 ### เริ่มต้น Cluster
 ```bash
 bash start-cluster.sh
 ```
-เริ่มต้นบริการทั้งหมดและกำหนดค่า replica set
+เริ่มต้นบริการทั้งหมด (รวม init-data-dirs.sh) และกำหนดค่า replica set
 
 ### หยุด Cluster
 ```bash
@@ -585,8 +601,9 @@ docker-compose up -d prometheus
 
 | ไฟล์ | วัตถุประสงค์ |
 |------|---------|
-| `docker-compose.yml` | การกำหนดค่า Docker Compose หลัก |
-| `start-cluster.sh` | เริ่มต้น cluster และเตรียมใช้ replica set |
+| `docker-compose.yml` | การกำหนดค่า Docker Compose หลัก (ใช้ bind mounts ใน ./data) |
+| `start-cluster.sh` | เริ่มต้น cluster โดยอัตโนมัติ (เรียก init-data-dirs.sh ก่อน) |
+| `init-data-dirs.sh` | สร้างและเตรียมใช้ data directories และ mongodb.key |
 | `stop-cluster.sh` | หยุด containers ทั้งหมด |
 | `cluster-status.sh` | ตรวจสอบสถานะ cluster |
 | `test-cluster.sh` | รัน tests ที่ครอบคลุม |
