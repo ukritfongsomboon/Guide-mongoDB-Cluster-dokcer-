@@ -68,11 +68,41 @@ chmod 400 mongodb.key
 bash start-cluster.sh
 ```
 
-คำสั่งนี้จะ:
-- เริ่มต้น 3 MongoDB containers ทั้งหมด
+#### ลำดับขั้นตอนการเริ่มต้นอัตโนมัติ (4 Steps)
+
+Script `start-cluster.sh` ทำงานตามลำดับขั้นตอนดังนี้:
+
+**Step 1/4: เริ่มต้น MongoDB Containers**
+- เริ่มต้น mongo1, mongo2, mongo3 containers
+- รอให้ containers สตาร์ท
+
+**Step 2/4: รอให้ MongoDB instances เป็น Healthy**
+- ตรวจสอบสถานะ healthcheck ของทั้ง 3 instances
+- แสดง progress bar ในการรอ
+- มีเวลา timeout สูงสุด 60 วินาที
+
+**Step 3/4: เตรียมใช้ Replica Set**
+- รัน `init-replica-set.sh` เพื่อ initialize replica set
+- ตั้งค่า primary node (mongo1) และ secondary nodes (mongo2, mongo3)
+- สำเร็จทั้งหมดก่อนจึงค่อยเริ่ม services ที่เหลือ
+
+**Step 4/4: เริ่มต้น Services ที่เหลือ**
 - เริ่มต้น Mongo Express
-- กำหนดค่า replica set โดยอัตโนมัติ
-- แสดงข้อมูลการเชื่อมต่อ
+- เริ่มต้น MongoDB Exporter
+- เริ่มต้น Prometheus
+- เริ่มต้น Grafana
+- รอให้บริการทั้งหมดพร้อมใช้งาน
+- แสดง summary ของสถานะบริการและ access points
+
+#### ประโยชน์ของลำดับขั้นตอนนี้
+
+✅ **ความปลอดภัยที่ดี**: Replica set ได้รับ initialize อย่างถูกต้องก่อนที่ applications อื่นจะเชื่อมต่อ
+
+✅ **ลดปัญหา**: ไม่มี race conditions หรือ connection errors
+
+✅ **Visibility**: แสดง progress และ access points หลังจากเสร็จ
+
+✅ **Error Handling**: หยุดกระบวนการถ้ามี error ในไหนก็ได้
 
 ### 2. หยุดระบบทั้งหมด
 
