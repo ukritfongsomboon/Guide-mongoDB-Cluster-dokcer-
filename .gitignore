@@ -106,6 +106,7 @@ htmlcov/
 .cache/
 *.pid
 
+data
 grafana
 QUICK_REFERENCE.md
 SETUP_GUIDE.md
