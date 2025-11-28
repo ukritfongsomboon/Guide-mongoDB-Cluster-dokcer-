@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   mongo1:
-    image: mongo:5
+    image: mongo:8
     container_name: mongo1
     ports:
       - "27017:27017"
@@ -23,7 +23,7 @@ services:
       start_period: 10s
 
   mongo2:
-    image: mongo:5
+    image: mongo:8
     container_name: mongo2
     ports:
       - "27018:27017"
@@ -44,10 +44,10 @@ services:
       start_period: 10s
     depends_on:
       mongo1:
-        condition: service_healthy
+        condition: service_started
 
   mongo3:
-    image: mongo:5
+    image: mongo:8
     container_name: mongo3
     ports:
       - "27019:27017"
@@ -68,7 +68,7 @@ services:
       start_period: 10s
     depends_on:
       mongo1:
-        condition: service_healthy
+        condition: service_started
 
   mongo-express:
     image: mongo-express:latest
@@ -88,11 +88,7 @@ services:
       - mongoCluster
     depends_on:
       mongo1:
-        condition: service_healthy
-      mongo2:
-        condition: service_healthy
-      mongo3:
-        condition: service_healthy
+        condition: service_started
 
   mongodb_exporter:
     image: ssheehy/mongodb-exporter:latest
@@ -108,11 +104,7 @@ services:
       - mongoCluster
     depends_on:
       mongo1:
-        condition: service_healthy
-      mongo2:
-        condition: service_healthy
-      mongo3:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9216/metrics"]
       interval: 10s
