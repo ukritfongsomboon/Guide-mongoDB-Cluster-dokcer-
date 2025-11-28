@@ -1,4 +1,4 @@
-version: '3.8'
+# version: '3.8'
 
 services:
   mongo1:
@@ -13,7 +13,7 @@ services:
     networks:
       - mongoCluster
     volumes:
-      - mongo1_data:/data/db
+      - ./data/mongo1:/data/db
       - ./mongodb.key:/etc/mongo/mongodb.key:ro
     healthcheck:
       test: mongosh --authenticationDatabase admin -u admin -p qwerty1234567890 --eval 'db.adminCommand("ping")' --quiet
@@ -34,7 +34,7 @@ services:
     networks:
       - mongoCluster
     volumes:
-      - mongo2_data:/data/db
+      - ./data/mongo2:/data/db
       - ./mongodb.key:/etc/mongo/mongodb.key:ro
     healthcheck:
       test: mongosh --authenticationDatabase admin -u admin -p qwerty1234567890 --eval 'db.adminCommand("ping")' --quiet
@@ -58,7 +58,7 @@ services:
     networks:
       - mongoCluster
     volumes:
-      - mongo3_data:/data/db
+      - ./data/mongo3:/data/db
       - ./mongodb.key:/etc/mongo/mongodb.key:ro
     healthcheck:
       test: mongosh --authenticationDatabase admin -u admin -p qwerty1234567890 --eval 'db.adminCommand("ping")' --quiet
@@ -119,7 +119,7 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus_data:/prometheus
+      - ./data/prometheus:/prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
@@ -150,7 +150,7 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_SECURITY_DISABLE_BRUTE_FORCE_LOGIN_PROTECTION: "false"
     volumes:
-      - grafana_data:/var/lib/grafana
+      - ./data/grafana:/var/lib/grafana
       - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
     networks:
@@ -168,10 +168,3 @@ services:
 networks:
   mongoCluster:
     driver: bridge
-
-volumes:
-  mongo1_data:
-  mongo2_data:
-  mongo3_data:
-  prometheus_data:
-  grafana_data:

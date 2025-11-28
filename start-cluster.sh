@@ -11,6 +11,17 @@ echo -e "${BLUE}╔════════════════════�
 echo -e "${BLUE}║   MongoDB Cluster Startup Sequence     ║${NC}"
 echo -e "${BLUE}╚════════════════════════════════════════╝${NC}\n"
 
+# Step 0: Initialize data directories
+echo -e "${YELLOW}Step 0/4: Initializing data directories...${NC}"
+bash init-data-dirs.sh
+
+if [ $? -ne 0 ]; then
+  echo -e "${RED}✗ Failed to initialize data directories${NC}"
+  exit 1
+fi
+
+echo -e ""
+
 # Step 1: Start MongoDB containers only
 echo -e "${YELLOW}Step 1/4: Starting MongoDB containers (mongo1, mongo2, mongo3)...${NC}"
 docker-compose up -d mongo1 mongo2 mongo3
@@ -73,7 +84,7 @@ if [ $? -eq 0 ]; then
 
   # Display summary
   echo -e "${BLUE}╔════════════════════════════════════════╗${NC}"
-  echo -e "${BLUE}║      Cluster Started Successfully!      ║${NC}"
+  echo -e "${BLUE}║      Cluster Started Successfully!     ║${NC}"
   echo -e "${BLUE}╚════════════════════════════════════════╝${NC}\n"
 
   echo -e "${GREEN}Services Status:${NC}"
