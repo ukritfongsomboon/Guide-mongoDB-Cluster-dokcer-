@@ -1,4 +1,4 @@
-# version: '3.8'
+version: '3.8'
 
 services:
   mongo1:
@@ -7,8 +7,8 @@ services:
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: qwerty1234567890
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
     command: mongod --replSet myReplicaSet --bind_ip 0.0.0.0 --keyFile /etc/mongo/mongodb.key
     networks:
       - mongoCluster
@@ -16,7 +16,7 @@ services:
       - ./data/mongo1:/data/db
       - ./mongodb.key:/etc/mongo/mongodb.key:ro
     healthcheck:
-      test: mongosh --authenticationDatabase admin -u admin -p qwerty1234567890 --eval 'db.adminCommand("ping")' --quiet
+      test: mongosh --authenticationDatabase admin -u ${MONGO_USERNAME} -p ${MONGO_PASSWORD} --eval 'db.adminCommand("ping")' --quiet
       interval: 10s
       timeout: 5s
       retries: 5
@@ -28,8 +28,8 @@ services:
     ports:
       - "27018:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: qwerty1234567890
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
     command: mongod --replSet myReplicaSet --bind_ip 0.0.0.0 --keyFile /etc/mongo/mongodb.key
     networks:
       - mongoCluster
@@ -37,7 +37,7 @@ services:
       - ./data/mongo2:/data/db
       - ./mongodb.key:/etc/mongo/mongodb.key:ro
     healthcheck:
-      test: mongosh --authenticationDatabase admin -u admin -p qwerty1234567890 --eval 'db.adminCommand("ping")' --quiet
+      test: mongosh --authenticationDatabase admin -u ${MONGO_USERNAME} -p ${MONGO_PASSWORD} --eval 'db.adminCommand("ping")' --quiet
       interval: 10s
       timeout: 5s
       retries: 5
@@ -52,8 +52,8 @@ services:
     ports:
       - "27019:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: qwerty1234567890
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
     command: mongod --replSet myReplicaSet --bind_ip 0.0.0.0 --keyFile /etc/mongo/mongodb.key
     networks:
       - mongoCluster
@@ -61,7 +61,7 @@ services:
       - ./data/mongo3:/data/db
       - ./mongodb.key:/etc/mongo/mongodb.key:ro
     healthcheck:
-      test: mongosh --authenticationDatabase admin -u admin -p qwerty1234567890 --eval 'db.adminCommand("ping")' --quiet
+      test: mongosh --authenticationDatabase admin -u ${MONGO_USERNAME} -p ${MONGO_PASSWORD} --eval 'db.adminCommand("ping")' --quiet
       interval: 10s
       timeout: 5s
       retries: 5
@@ -76,12 +76,12 @@ services:
     ports:
       - "8081:8081"
     environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
-      ME_CONFIG_MONGODB_ADMINPASSWORD: qwerty1234567890
-      ME_CONFIG_MONGODB_URL: mongodb://admin:qwerty1234567890@mongo1:27017/?authSource=admin
+      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_USERNAME}
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_PASSWORD}
+      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo1:27017/?authSource=admin
       ME_CONFIG_MONGODB_ENABLE_ADMIN: "true"
-      ME_CONFIG_BASICAUTH_USERNAME: admin
-      ME_CONFIG_BASICAUTH_PASSWORD: qwerty1234567890
+      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_EXPRESS_USERNAME}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD}
       ME_CONFIG_REQUEST_SIZE: 50mb
       ME_CONFIG_SITE_COOKIESECURE: "false"
     networks:
@@ -96,9 +96,9 @@ services:
     ports:
       - "9216:9216"
     environment:
-      MONGODB_URI: mongodb://admin:qwerty1234567890@mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=myReplicaSet&authSource=admin
+      MONGODB_URI: mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=myReplicaSet&authSource=admin
     command:
-      - "--mongodb.uri=mongodb://admin:qwerty1234567890@mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=myReplicaSet&authSource=admin"
+      - "--mongodb.uri=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=myReplicaSet&authSource=admin"
       - "--web.listen-address=:9216"
     networks:
       - mongoCluster
@@ -144,8 +144,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_INIT_USERNAME}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_INIT_PASSWORD}
       GF_INSTALL_PLUGINS: grafana-piechart-panel
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_SECURITY_DISABLE_BRUTE_FORCE_LOGIN_PROTECTION: "false"
